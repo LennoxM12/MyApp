@@ -135,6 +135,11 @@ export default function App() {
     Alert.alert("Added to Cart", `${item.name} has been added to your cart`);
   };
 
+  const removeFromCart = (itemId) => {
+    setCart(cart.filter(item => item.id !== itemId));
+    Alert.alert("Removed from Cart", "Item has been removed from your cart");
+  };
+
   const getCartTotal = () => {
     return cart.reduce((total, item) => total + item.price, 0);
   };
@@ -395,7 +400,7 @@ export default function App() {
               <Text style={styles.menuLogoText}>C</Text>
             </View>
             <View style={styles.headerRight}>
-              <TouchableOpacity style={styles.cartButton}>
+              <TouchableOpacity style={styles.cartButton} onPress={() => setPage("cart")}>
                 <Text style={styles.cartText}>CART ({cart.length})</Text>
               </TouchableOpacity>
               <TouchableOpacity 
@@ -463,7 +468,7 @@ export default function App() {
           {cart.length > 0 && (
             <View style={styles.cartSummary}>
               <Text style={styles.cartTotal}>Total: {formatPrice(getCartTotal())}</Text>
-              <TouchableOpacity style={styles.checkoutButton}>
+              <TouchableOpacity style={styles.checkoutButton} onPress={() => setPage("checkout")}>
                 <Text style={styles.checkoutText}>CHECKOUT</Text>
               </TouchableOpacity>
             </View>
@@ -632,6 +637,85 @@ export default function App() {
             </TouchableOpacity>
             <TouchableOpacity style={styles.nextButton} onPress={handleDietaryBook}>
               <Text style={styles.nextButtonText}>BOOK</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      {page === "cart" && (
+        <>
+          <View style={styles.bookingHeader}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setPage("menu")}>
+              <Text style={styles.backText}>BACK</Text>
+            </TouchableOpacity>
+            <Text style={styles.bookingTitle}>Your Cart</Text>
+            <View style={styles.placeholder} />
+          </View>
+
+          <ScrollView style={styles.cartContainer}>
+            {cart.length === 0 ? (
+              <Text style={styles.emptyCartText}>Your cart is empty</Text>
+            ) : (
+              cart.map((item) => (
+                <View key={item.id} style={styles.cartItem}>
+                  <View style={styles.cartItemInfo}>
+                    <Text style={styles.cartItemName}>{item.name}</Text>
+                    <Text style={styles.cartItemPrice}>{formatPrice(item.price)}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.removeCartButton}
+                    onPress={() => removeFromCart(item.id)}
+                  >
+                    <Text style={styles.removeCartButtonText}>×</Text>
+                  </TouchableOpacity>
+                </View>
+              ))
+            )}
+          </ScrollView>
+
+          {cart.length > 0 && (
+            <View style={styles.cartSummary}>
+              <Text style={styles.cartTotal}>Total: {formatPrice(getCartTotal())}</Text>
+              <TouchableOpacity style={styles.checkoutButton} onPress={() => setPage("checkout")}>
+                <Text style={styles.checkoutText}>CHECKOUT</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </>
+      )}
+
+      {page === "checkout" && (
+        <>
+          <View style={styles.bookingHeader}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setPage("cart")}>
+              <Text style={styles.backText}>BACK</Text>
+            </TouchableOpacity>
+            <Text style={styles.bookingTitle}>Checkout</Text>
+            <View style={styles.placeholder} />
+          </View>
+
+          <ScrollView style={styles.checkoutContainer}>
+            <Text style={styles.checkoutTitle}>Order Summary</Text>
+            {cart.map((item) => (
+              <View key={item.id} style={styles.checkoutItem}>
+                <Text style={styles.checkoutItemName}>{item.name}</Text>
+                <Text style={styles.checkoutItemPrice}>{formatPrice(item.price)}</Text>
+              </View>
+            ))}
+            <View style={styles.checkoutTotal}>
+              <Text style={styles.checkoutTotalText}>Total: {formatPrice(getCartTotal())}</Text>
+            </View>
+          </ScrollView>
+
+          <View style={styles.buttonRow}>
+            <TouchableOpacity style={styles.backButton} onPress={() => setPage("cart")}>
+              <Text style={styles.backText}>BACK</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.doneButton} onPress={() => {
+              setCart([]);
+              setPage("thanks");
+            }}>
+              <Text style={styles.doneButtonText}>CONFIRM ORDER</Text>
             </TouchableOpacity>
           </View>
         </>
@@ -1321,5 +1405,107 @@ const styles = StyleSheet.create({
     color: Colors.surface,
     fontSize: 18,
     fontWeight: "bold",
+  },
+  // Cart Styles
+  cartContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  emptyCartText: {
+    fontSize: 18,
+    color: Colors.textLight,
+    textAlign: "center",
+    marginTop: 50,
+  },
+  cartItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 15,
+    backgroundColor: Colors.surface,
+    borderRadius: 8,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  cartItemInfo: {
+    flex: 1,
+  },
+  cartItemName: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: Colors.text,
+    marginBottom: 4,
+  },
+  cartItemPrice: {
+    fontSize: 14,
+    color: Colors.primary,
+  },
+  removeCartButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.error,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: Colors.dark,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  removeCartButtonText: {
+    color: Colors.surface,
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  // Checkout Styles
+  checkoutContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  checkoutTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: Colors.primary,
+    marginBottom: 20,
+    textAlign: "center",
+  },
+  checkoutItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: 10,
+    backgroundColor: Colors.surface,
+    borderRadius: 8,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  checkoutItemName: {
+    fontSize: 16,
+    color: Colors.text,
+  },
+  checkoutItemPrice: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: Colors.primary,
+  },
+  checkoutTotal: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 15,
+    backgroundColor: Colors.primary,
+    borderRadius: 8,
+    marginTop: 20,
+  },
+  checkoutTotalText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: Colors.surface,
   },
 });
